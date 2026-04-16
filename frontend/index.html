@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AlertaComunidad</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body style="background: linear-gradient(135deg, #1e3c72, #2a5298); min-height:100vh;">
+
+<div class="container text-center mt-5 p-5" style="background: rgba(255,255,255,0.95); border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.3);">
+
+  <h1 class="mb-4" style="font-weight:bold; font-size:2.5rem;">
+    🚨 AlertaComunidad
+  </h1>
+
+  <p id="bienvenida" class="mb-3" style="color:gray;"></p>
+
+  <div>
+    <a href="registro.html" class="btn btn-primary m-2 px-4">Registrar</a>
+    <a href="login.html" class="btn btn-outline-dark m-2 px-4" id="loginBtn">Login</a>
+    <a href="reportes.html" class="btn btn-warning m-2 px-4">Reportar</a>
+    <a href="lista.html" class="btn btn-success m-2 px-4">Reportes</a>
+    <a href="mapa.html" class="btn btn-info m-2 px-4">Mapa</a>
+
+    <a href="admin.html" class="btn btn-danger m-2 px-4" id="adminBtn" style="display:none;">
+      Admin
+    </a>
+
+    <button class="btn btn-dark m-2 px-4" id="logoutBtn" style="display:none;">
+      Cerrar sesión
+    </button>
+  </div>
+
+  <div class="text-center mt-4">
+    <div style="
+      display:inline-block;
+      background:white;
+      padding:10px 25px;
+      border-radius:15px;
+      box-shadow:0 5px 15px rgba(0,0,0,0.2);
+      font-weight:bold;
+    ">
+      <span id="contador"></span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ====== SESIÓN ======
+const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+const bienvenida = document.getElementById('bienvenida');
+const loginBtn = document.getElementById('loginBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const adminBtn = document.getElementById('adminBtn');
+
+if (usuario) {
+  bienvenida.innerHTML = `Bienvenido <b>${usuario.nombre}</b> (${usuario.rol})`;
+
+  loginBtn.style.display = 'none';
+  logoutBtn.style.display = 'inline-block';
+
+  if (usuario.rol === 'admin') {
+    adminBtn.style.display = 'inline-block';
+  }
+}
+
+// ====== LOGOUT ======
+logoutBtn.addEventListener('click', () => {
+  localStorage.removeItem('usuario');
+  alert('Sesión cerrada');
+  location.reload();
+});
+
+// ====== CONTADOR ======
+async function contarReportes() {
+  const res = await fetch("http://localhost:3000/api/reportes/todos");
+  const data = await res.json();
+
+  document.getElementById("contador").innerHTML =
+    `📊 <b>${data.length}</b> reportes registrados`;
+}
+
+contarReportes();
+</script>
+
+</body>
+</html>
